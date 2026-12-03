@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar Masjid Arrahman</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1b36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: khidmat, tenang, terbaca dari ujung ruangan
+   IDEA: papan jam masjid — angka besar, kubah emas di malam biru
+   PICTURE: jam raksasa + deretan enam waktu sholat, panel info bergantian
+   COLOUR and TYPE: biru malam #0d1b36, emas #d9b45a, putih; Outfit untuk angka
+   LAYOUT: 16:9 tetap, semua ukuran dalam vw/vh agar sama di TV mana pun */
+:root{--bg:#0d1b36;--pn:#142a52;--pn2:#1b3566;--gold:#d9b45a;--gold2:#f1d58c;--ink:#f4f6fb;--mut:#a9b6d3;--red:#ff8a7a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Outfit,"Segoe UI",Roboto,Arial,sans-serif;cursor:none}
+body{background:radial-gradient(ellipse at 30% 0%,#1d3a72 0%,transparent 60%),var(--bg)}
+#pat{position:fixed;inset:0;opacity:.035;pointer-events:none}
+#bg{position:fixed;inset:0;background:var(--bg)}
+#bg .sc{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}#bg .foto{background:center/cover no-repeat}#bg .foto::after{content:"";position:absolute;inset:0;background:rgba(8,16,36,.38)}#bg .sc.on{opacity:1}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,36,.55) 0%,rgba(8,16,36,.08) 20%,rgba(8,16,36,0) 55%,rgba(8,16,36,.35) 100%),linear-gradient(90deg,rgba(8,16,36,.4) 0%,rgba(8,16,36,0) 45%,rgba(8,16,36,.1) 100%)}
+#jam,.brand h1,.date b{text-shadow:0 .3vw 1.6vw rgba(0,0,0,.6)}
+#tv{position:relative;height:100vh;display:grid;grid-template-rows:12.5vh 1fr 19vh 7.5vh;padding:2.2vh 2.4vw 0;gap:2vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.brand{display:flex;align-items:center;gap:1.3vw}
+.brand img{height:10vh;width:10vh;background:#fff;border-radius:1.6vh;padding:.6vh}
+.brand h1{font-size:3.4vw;font-weight:800;line-height:1;letter-spacing:.02em}
+.brand p{font-size:1.35vw;color:var(--mut);margin-top:.6vh}
+.date{text-align:right}
+.date b{display:block;font-size:2vw;font-weight:600}
+.date span{display:block;font-size:1.5vw;color:var(--gold2);margin-top:.4vh}
+main{display:grid;grid-template-columns:1.05fr 1fr;gap:2.2vw;min-height:0}
+.clock{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#jam{font-size:15.5vw;font-weight:700;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#jam small{font-size:5vw;color:var(--gold);font-weight:600;margin-left:.6vw}
+.next{margin-top:2.6vh;display:flex;align-items:baseline;gap:1.2vw;background:rgba(13,27,54,.6);border:.15vw solid rgba(217,180,90,.45);border-radius:1.4vw;padding:1.4vh 1.6vw}
+.next span{font-size:1.7vw;color:var(--mut)}
+.next b{font-size:2.2vw;color:var(--gold2)}
+#cd{font-size:3.4vw;font-weight:700;font-variant-numeric:tabular-nums}
+.next.near{background:rgba(255,138,122,.16);border-color:var(--red)}.next.near #cd{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.next.near{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 .6vw rgba(255,138,122,.18)}}}
+.card{background:linear-gradient(160deg,rgba(27,53,102,.6),rgba(20,42,82,.5));backdrop-filter:blur(3px);border:.12vw solid rgba(217,180,90,.35);border-radius:2vw;padding:3.2vh 2.4vw;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.card .lbl{font-size:1.5vw;color:var(--gold);font-weight:600;display:flex;justify-content:space-between;gap:1vw}
+.card .lbl span{white-space:nowrap}.card .lbl i{text-align:right;font-style:normal;color:var(--mut);font-weight:400;font-size:1.2vw}
+#slide{flex:1;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s}
+#slide.out{opacity:0}
+.s-big{font-size:4.6vw;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.s-txt{font-size:2.6vw;line-height:1.3;font-weight:500;text-wrap:balance}
+.s-q{font-size:2.5vw;line-height:1.35;font-style:italic;text-wrap:balance}
+.s-src{font-size:1.6vw;color:var(--gold2);margin-top:2vh}
+.rows{margin-top:2.4vh;display:grid;gap:1.3vh}
+.rows div{display:flex;justify-content:space-between;gap:1vw;font-size:1.75vw;border-bottom:.1vw solid rgba(255,255,255,.12);padding-bottom:.9vh}
+.rows div span{color:var(--mut)}.rows b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{color:#8fe3b8}.out{color:var(--red)}
+.dots{display:flex;gap:.5vw;margin-top:1.4vh}.dots i{width:.7vw;height:.7vw;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.on{background:var(--gold)}
+#waktu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vw}
+.w{background:rgba(13,27,54,.45);backdrop-filter:blur(3px);border:.12vw solid rgba(255,255,255,.1);border-radius:1.4vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh}
+.w span{font-size:1.7vw;color:var(--mut);font-weight:500}
+.w b{font-size:3.6vw;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.w.on{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold2);color:#1a1405}.w.on span{color:#3d300c}
+.w.lewat b{opacity:.55}
+#tick{margin:0 -2.4vw;background:var(--gold);color:#1a1405;display:flex;align-items:center;overflow:hidden;position:relative}
+#tick .tag{position:relative;z-index:2;background:#0d1b36;color:var(--gold2);height:100%;display:flex;align-items:center;padding:0 1.6vw;font-size:1.6vw;font-weight:700;flex:none}
+#tt{white-space:nowrap;font-size:2.2vw;font-weight:600;padding-left:100%;display:inline-block;will-change:transform}
+@keyframes jalan{to{transform:translateX(-100%)}}
+#st{position:fixed;right:1vw;top:.6vh;font-size:.9vw;color:var(--mut);opacity:.7}
+#st i{display:inline-block;width:.6vw;height:.6vw;border-radius:50%;background:#7c8aa8;margin-right:.4vw}#st.ok i{background:#5fd39a}
+#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(13,27,54,.55),rgba(8,16,36,.88) 75%);z-index:10;gap:2vh;padding:4vw}
+#ov.on{display:flex}body.ovon #tv,body.ovon #pat{visibility:hidden}#ov .t2,#ov .t1{text-shadow:0 .4vw 2vw rgba(0,0,0,.6)}
+#ov .t1{font-size:3vw;color:var(--gold2);font-weight:600;letter-spacing:.06em}
+#ov .t2{font-size:13vw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#ov .t3{font-size:2.6vw;color:var(--ink);max-width:70vw;line-height:1.35}
+#ov .t4{font-size:2vw;color:var(--mut);margin-top:2vh;font-variant-numeric:tabular-nums}
+#ov.dim{background:#000}#ov.dim .t1{color:#6b5a2c;font-size:2vw}#ov.dim .t2{font-size:7vw;color:#3a3f4a}#ov.dim .t3{color:#3a3f4a;font-size:1.8vw}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<svg id="pat" width="100%" height="100%" aria-hidden="true"><defs><pattern id="p" width="120" height="120" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9b45a" stroke-width="1.5"><rect x="35" y="35" width="50" height="50"/><rect x="35" y="35" width="50" height="50" transform="rotate(45 60 60)"/><circle cx="60" cy="60" r="12"/><path d="M0 60H23M97 60H120M60 0V23M60 97V120"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<div id="tv">
+  <header>
+    <div class="brand"><img src="../icon-192.png" alt=""><div><h1 id="nm">Masjid Arrahman</h1><p id="un">PT. Dewasutratex · Cimahi</p></div></div>
+    <div class="date"><b id="tgl">&nbsp;</b><span id="hj">&nbsp;</span></div>
+  </header>
+  <main>
+    <div class="clock"><div id="jam">--:--</div><div class="next" id="nx"><span>Menuju</span><b id="nxn">—</b><span id="cd">--:--:--</span></div></div>
+    <div class="card"><div class="lbl"><span id="sl">Info</span><i id="sli"></i></div><div id="slide"></div><div class="dots" id="dots"></div></div>
+  </main>
+  <div id="waktu"></div>
+  <div id="tick"><div class="tag">INFO</div><div style="overflow:hidden;flex:1"><span id="tt"></span></div></div>
+</div>
+<div id="st"><i></i><span id="stt">Belum tersambung</span></div>
+<div id="ov"><div class="t1" id="o1"></div><div class="t2" id="o2"></div><div class="t3" id="o3"></div><div class="t4" id="o4"></div></div>
+<script src="config.js"></script>
+<script src="sholat.js"></script>
+<script src="latar.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Math.round(+n||0).toLocaleString('id-ID');
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const HJ=['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab','Syaban','Ramadhan','Syawal','Dzulqaidah','Dzulhijjah'];
+const W=['subuh','syuruq','dzuhur','ashar','maghrib','isya'],WS=['subuh','dzuhur','ashar','maghrib','isya'];
+const WL={subuh:'Subuh',syuruq:'Terbit',dzuhur:'Dzuhur',ashar:'Ashar',maghrib:'Maghrib',isya:'Isya'};
+const q=new URLSearchParams(location.search);
+const CFG=Object.assign({db:'',lat:-6.8722,lng:107.5425},window.KAS_TV||{});if(q.get('db'))CFG.db=q.get('db');
+CFG.db=String(CFG.db||'').replace(/\/+$/,'');
+const DEF={masjid:{nama:'Masjid Arrahman',unit:'PT. Dewasutratex',kota:'Cimahi'},kas:null,info:{runningText:'Selamat datang di Masjid Arrahman PT. Dewasutratex.',pengumuman:[],kutipan:[{teks:'Sesungguhnya shalat itu mencegah dari perbuatan keji dan mungkar.',sumber:"QS. Al-'Ankabut: 45"}],khatib:[],iqomah:{subuh:10,dzuhur:10,ashar:10,maghrib:7,isya:10},koreksi:{},hijri:0,jumatMenit:45}};
+let DATA=DEF,lastOk=0;
+try{const c=JSON.parse(localStorage.getItem('kasTVdata')||'null');if(c&&c.info)DATA=c}catch(e){}
+const I=()=>Object.assign({},DEF.info,DATA.info||{});
+
+let tday='',T=null,TT=null;
+function times(d){const r=hitungSholat(d,{lat:+CFG.lat,lng:+CFG.lng}),k=I().koreksi||{};for(const w of W)r[w]+=+k[w]||0;r.imsak=r.subuh-10;return r}
+const hm=m=>p2(Math.floor(m/60)%24)+':'+p2(Math.floor(m%60));
+function hijri(d,afterMaghrib){const x=new Date(d);x.setDate(x.getDate()+(+I().hijri||0)+(afterMaghrib?1:0));
+  try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(x),g=t=>+(p.find(v=>v.type===t)||{}).value;const m=g('month');if(!m)return'';return g('day')+' '+HJ[m-1]+' '+String(g('year')).replace(/\D/g,'')+' H'}catch(e){return''}}
+
+function renderStatic(){const m=DATA.masjid||DEF.masjid;$('nm').textContent=m.nama||DEF.masjid.nama;$('un').textContent=[m.unit,m.kota].filter(Boolean).join(' · ');buildSlides();ticker()}
+
+/* ---- slides ---- */
+let SL=[],si=0;
+function nextKhatib(){const now=ymd(new Date());return(I().khatib||[]).filter(k=>k.t>=now).sort((a,b)=>a.t<b.t?-1:1)[0]}
+function buildSlides(){const i=I(),k=DATA.kas;SL=[];
+  if(k){SL.push({l:'Info kas masjid',n:'Saldo saat ini',h:`<div class="s-big">${rp(k.saldo)}</div><div class="rows"><div><span>Kas tunai</span><b>${rp(k.tunai)}</b></div><div><span>Rekening bank</span><b>${rp(k.bank)}</b></div><div><span>Pemasukan ${esc(k.bulan&&k.bulan.label)}</span><b class="in">${rp(k.bulan&&k.bulan.in)}</b></div><div><span>Pengeluaran ${esc(k.bulan&&k.bulan.label)}</span><b class="out">${rp(k.bulan&&k.bulan.out)}</b></div></div>`});
+    if(k.pekan)SL.push({l:'Laporan kas pekan lalu',n:esc(k.pekan.periode),h:`<div class="rows" style="margin-top:0"><div><span>Saldo awal</span><b>${rp(k.pekan.awal)}</b></div><div><span>Pemasukan</span><b class="in">+ ${rp(k.pekan.in)}</b></div><div><span>Pengeluaran</span><b class="out">− ${rp(k.pekan.out)}</b></div><div style="border:0"><span style="color:var(--ink);font-weight:600">Saldo akhir</span><b style="font-size:2.6vw;color:var(--gold2)">${rp(k.pekan.akhir)}</b></div></div><div class="s-src" style="font-size:1.4vw;color:var(--mut)">Jazakumullahu khairan atas infaq jamaah.</div>`})}
+  const kh=nextKhatib();if(kh){const d=pd(kh.t);SL.push({l:'Khatib Jumat',n:HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear(),h:`<div class="s-txt" style="color:var(--mut);font-size:1.9vw">Khatib</div><div class="s-big" style="font-size:4vw">${esc(kh.khatib)}</div>${kh.imam?`<div class="s-txt" style="color:var(--mut);font-size:1.9vw;margin-top:3vh">Imam</div><div class="s-txt" style="font-weight:700">${esc(kh.imam)}</div>`:''}`})}
+  for(const p of i.pengumuman||[])SL.push({l:'Pengumuman',n:'',h:`<div class="s-txt">${esc(p)}</div>`});
+  for(const x of i.kutipan||[])SL.push({l:'Mutiara hikmah',n:'',h:`<div class="s-q">“${esc(x.teks)}”</div>${x.sumber?`<div class="s-src">— ${esc(x.sumber)}</div>`:''}`});
+  if(!SL.length)SL.push({l:'Selamat datang',n:'',h:`<div class="s-txt">Selamat datang di ${esc((DATA.masjid||DEF.masjid).nama)}</div>`});
+  si=si%SL.length;showSlide(true)}
+function showSlide(now){const s=$('slide'),go=()=>{const x=SL[si];$('sl').textContent=x.l;$('sli').innerHTML=x.n||'';s.innerHTML=x.h;s.classList.remove('out');$('dots').innerHTML=SL.length>1?SL.map((_,j)=>`<i class="${j===si?'on':''}"></i>`).join(''):''};
+  if(now)go();else{s.classList.add('out');setTimeout(go,600)}}
+setInterval(()=>{if(SL.length>1){si=(si+1)%SL.length;showSlide()}},12000);
+
+/* ---- ticker ---- */
+let tkTxt=null;
+function ticker(){const i=I(),t=[i.runningText,...(i.pengumuman||[])].filter(Boolean).join('     ✦     ')||'Selamat datang';if(t===tkTxt)return;tkTxt=t;
+  const e=$('tt');e.style.animation='none';e.textContent=t;void e.offsetWidth;const px=e.scrollWidth,sp=innerWidth/14;e.style.animation=`jalan ${Math.max(15,px/sp).toFixed(1)}s linear infinite`}
+
+/* ---- data ---- */
+async function load(){if(!CFG.db){$('stt').textContent='Database belum diatur di config.js';return}
+  try{const r=await fetch(CFG.db+'/masjid/tv.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+    if(j&&j.info){DATA=j;try{localStorage.setItem('kasTVdata',JSON.stringify(j))}catch(e){}tday='';renderStatic();syncLatar()}lastOk=Date.now()}catch(e){}
+  const ok=Date.now()-lastOk<180000;$('st').className=ok?'ok':'';$('stt').textContent=ok?'Tersambung':(lastOk?'Offline — data terakhir '+new Date(lastOk).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):(DATA.updated?'Offline — memakai data tersimpan':'Belum tersambung'))}
+setInterval(load,60000);
+
+/* ---- wallpaper dari Firebase (disimpan di perangkat agar tidak diunduh ulang) ---- */
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('layarMasjid',1);r.onupgradeneeded=()=>r.result.createObjectStore('latar');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const tx=(m,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('latar',m),st=t.objectStore('latar'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
+let ltSig='',ltUrl={};
+async function syncLatar(){if(!LT)return;const i=I(),L=Array.isArray(i.latar)?i.latar.filter(x=>x&&/^[\w-]+$/.test(x.id)):[];
+  LT.setOpsi((+i.latarMenit||+CFG.latarMenit||5)*60,i.gambarBawaan!==undefined?i.gambarBawaan:CFG.gambarBawaan);
+  const sig=L.map(x=>x.id).join(',');if(sig===ltSig)return;const out=[];
+  for(const x of L){try{let url=ltUrl[x.id];
+      if(!url){let b=await idb.get(x.id).catch(()=>null);
+        if(!b&&CFG.db){const r=await fetch(CFG.db+'/masjid/latar/'+x.id+'/data.json',{cache:'no-store'});const d=r.ok?await r.json():null;
+          if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)){b=await (await fetch(d)).blob();idb.put(x.id,b).catch(()=>{})}}
+        if(b)url=ltUrl[x.id]=URL.createObjectURL(b)}
+      if(url)out.push({id:x.id,url})}catch(e){}}
+  LT.setFoto(out);if(out.length===L.length)ltSig=sig;
+  idb.keys().then(ks=>{for(const k of ks||[])if(!L.some(x=>x.id===k)){idb.del(k).catch(()=>{});if(ltUrl[k]){URL.revokeObjectURL(ltUrl[k]);delete ltUrl[k]}}}).catch(()=>{})}
+
+/* ---- jam & fase ---- */
+function phase(now,m){const i=I(),iq=i.iqomah||{},jum=now.getDay()===5;
+  for(const w of WS){const t=T[w],a=4,q=+iq[w]||0;
+    if(jum&&w==='dzuhur'){if(m>=t&&m<t+(+i.jumatMenit||45))return{f:'jumat',w};continue}
+    if(m>=t&&m<t+a)return{f:'adzan',w,sisa:t+a-m};
+    if(q&&m>=t+a&&m<t+a+q)return{f:'iqomah',w,sisa:t+a+q-m};
+    if(m>=t+a+q&&m<t+a+q+10)return{f:'sholat',w}}
+  return null}
+function tick(){const now=new Date(),d=ymd(now),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(d!==tday){tday=d;T=times(now);const tm=new Date(now);tm.setDate(tm.getDate()+1);TT=times(tm);
+    $('tgl').textContent=HARI[now.getDay()]+', '+now.getDate()+' '+BLN[now.getMonth()]+' '+now.getFullYear();
+    const jum=now.getDay()===5;$('waktu').innerHTML=W.map(w=>`<div class="w" id="w_${w}"><span>${w==='dzuhur'&&jum?'Jumat':WL[w]}</span><b>${hm(T[w])}</b></div>`).join('');buildSlides()}
+  $('hj').textContent=hijri(now,m>=T.maghrib)+(m<T.subuh?' · Imsak '+hm(T.imsak):'');
+  $('jam').innerHTML=p2(now.getHours())+':'+p2(now.getMinutes())+'<small>'+p2(now.getSeconds())+'</small>';
+  let nx=WS.find(w=>T[w]>m),tg=nx?T[nx]:TT.subuh+1440;nx=nx||'subuh';
+  const s=Math.max(0,Math.round((tg-m)*60));$('nxn').textContent=nx==='dzuhur'&&now.getDay()===5?'Jumat':WL[nx];$('cd').textContent='−'+p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60);
+  $('nx').classList.toggle('near',s<=300);
+  let cur=null;for(const w of W)if(T[w]<=m)cur=w;if(cur==='syuruq'&&m>T.syuruq+20)cur=null;
+  for(const w of W){const e=$('w_'+w);if(e){e.classList.toggle('on',w===cur);e.classList.toggle('lewat',T[w]<=m&&w!==cur)}}
+  const f=phase(now,m),o=$('ov');
+  document.body.classList.toggle('ovon',!!f);
+  if(!f){o.className='';}else{const nm=f.w==='dzuhur'&&f.f==='jumat'?'Jumat':WL[f.w],mmss=x=>{const z=Math.max(0,Math.ceil(x*60));return p2(Math.floor(z/60))+':'+p2(z%60)},clk=p2(now.getHours())+':'+p2(now.getMinutes());
+    o.className='on'+(f.f==='sholat'?' dim':'');
+    const kh=nextKhatib();
+    const v={adzan:['WAKTU ADZAN',nm.toUpperCase(),'Mari bersiap menunaikan sholat berjamaah.',clk],
+      iqomah:['IQOMAH '+nm.toUpperCase(),mmss(f.sisa),'Luruskan dan rapatkan shaf. Matikan atau senyapkan HP.',clk],
+      sholat:['SHOLAT '+nm.toUpperCase(),clk,'Sholat berjamaah sedang berlangsung',''],
+      jumat:['SHOLAT JUMAT',clk,'Harap tenang selama khutbah berlangsung. Matikan atau senyapkan HP.',kh&&kh.t===ymd(now)?'Khatib: '+kh.khatib:'']}[f.f];
+    $('o1').textContent=v[0];$('o2').textContent=v[1];$('o3').textContent=v[2];$('o4').textContent=v[3]}
+  if(now.getHours()===2&&now.getMinutes()===30&&now.getSeconds()===0)location.reload();
+}
+function loop(){tick();setTimeout(loop,1000-new Date().getMilliseconds()+5)}
+
+/* ---- layar selalu menyala & layar penuh ---- */
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+const fs=()=>{const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{})};
+addEventListener('keydown',e=>{fs();wake();if(e.key==='r'||e.key==='R')location.reload()});addEventListener('click',()=>{fs();wake()});
+addEventListener('resize',()=>{tkTxt=null;ticker()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+let LT=null;try{LT=pasangLatar($('bg'),(+CFG.latarMenit||5)*60,{foto:CFG.latarFoto||[],gambarBawaan:CFG.gambarBawaan!==false})}catch(e){}
+syncLatar();
+renderStatic();loop();load();wake();
+}
+</script>
+</body>
+</html>

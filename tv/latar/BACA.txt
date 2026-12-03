@@ -1,0 +1,4 @@
+Taruh foto latar di folder ini dengan nama berurutan: 1.jpg, 2.jpg, 3.jpg, ...
+(boleh juga .png / .webp). Ukuran ideal 1920x1080 (mendatar), maksimal ±1 MB per foto.
+Gunakan foto yang bebas dipakai, misalnya dari pexels.com, unsplash.com, atau pixabay.com,
+atau foto masjid sendiri. Jangan ambil dari Pinterest/Instagram/iStock/Getty/Pngtree.
