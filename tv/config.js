@@ -6,7 +6,7 @@
 //                false = hanya foto dari folder tv/latar/
 // Foto sendiri : upload ke folder tv/latar/ dengan nama 1.jpg, 2.jpg, 3.jpg, ... (berurutan)
 window.KAS_TV = {
-  db: '',
+  window.KAS_TV={db:'https://ar-rahman-dewasutratex-default-rtdb.asia-southeast1.firebasedatabase.app'};
   lat: -6.8722,
   lng: 107.5425,
   latarMenit: 5,
